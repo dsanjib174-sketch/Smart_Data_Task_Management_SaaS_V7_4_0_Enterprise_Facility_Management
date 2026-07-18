@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<h2>Task Kanban</h2>
+<% if (allAccess) { %>
+<form method="GET" action="/tasks" class="card p-3 mb-3">
+  <div class="row g-2"><div class="col-md-4"><select name="tenantId" class="form-select" onchange="this.form.submit()"><option value="">All Clients</option><% tenants.forEach(t => { %><option value="<%= t.id %>" <%= selectedTenantId === t.id ? 'selected' : '' %>><%= t.companyName %></option><% }) %></select></div></div>
+</form>
+<% } %>
+<form method="POST" action="/tasks/create" class="card p-3 mb-4">
+  <h5>Create Task</h5>
+  <div class="row g-3">
+    <% if (allAccess) { %><div class="col-md-3"><label>Client</label><select name="tenantId" class="form-select" required><option value="">Select Client</option><% tenants.forEach(t => { %><option value="<%= t.id %>" <%= selectedTenantId === t.id ? 'selected' : '' %>><%= t.companyName %></option><% }) %></select></div><% } %>
+    <div class="col-md-3"><label>Title</label><input name="title" class="form-control" required></div>
+    <div class="col-md-2"><label>Priority</label><select name="priority" class="form-select"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option><option>URGENT</option></select></div>
+    <div class="col-md-2"><label>Due Date</label><input name="dueDate" type="date" class="form-control"></div>
+    <div class="col-md-2"><label>Status</label><select name="status" class="form-select"><option>OPEN</option><option>ASSIGNED</option><option>IN_PROGRESS</option><option>WAITING_APPROVAL</option></select></div>
+    <div class="col-md-3"><label>Assign To</label><select name="assignedToId" class="form-select"><option value="">Unassigned</option><% users.forEach(u => { %><option value="<%= u.id %>"><%= u.name %></option><% }) %></select></div>
+    <div class="col-md-3"><label>Location</label><select name="locationId" class="form-select"><option value="">No Location</option><% locations.forEach(l => { %><option value="<%= l.id %>"><%= l.floorName %> - <%= l.locationName %></option><% }) %></select></div>
+    <div class="col-md-4"><label>Description</label><input name="description" class="form-control"></div>
+    <div class="col-12"><div class="d-flex justify-content-between align-items-center"><label class="fw-bold">Custom Completion Levels</label><button type="button" class="btn btn-sm btn-outline-primary" onclick="addLevelRow(this)">+ Add Level</button></div><div class="level-builder mt-2"></div><small class="text-muted">Each task may have 2, 3 or more customized levels. Level SLA is entered in hours.</small></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Create Task</button></div>
+  </div>
+</form>
+<div class="kanban row g-3">
+<% ['OPEN','ASSIGNED','IN_PROGRESS','WAITING_APPROVAL','COMPLETED','CLOSED'].forEach(status => { %>
+  <div class="col-md-2"><div class="card h-100"><div class="card-header fw-bold"><%= status.replaceAll('_',' ') %></div><div class="card-body kanban-col">
+  <% tasks.filter(t => t.status === status).forEach(t => { %><div class="card mb-2 shadow-sm"><div class="card-body p-2"><a href="/tasks/<%= t.id %>" class="fw-bold text-decoration-none"><%= t.title %></a><br><small><%= t.tenant ? t.tenant.companyName : '' %></small><br><span class="badge bg-info"><%= t.priority %></span><% if (t.assignedTo) { %><br><small>Assigned: <%= t.assignedTo.name %></small><% } %><br><small>Levels: <%= t.levels.filter(l => ['COMPLETED','SKIPPED'].includes(l.status)).length %>/<%= t.levels.length %></small><form method="POST" action="/tasks/<%= t.id %>/status" class="mt-2"><select name="status" class="form-select form-select-sm" onchange="this.form.submit()"><% ['OPEN','ASSIGNED','IN_PROGRESS','WAITING_APPROVAL','COMPLETED','CLOSED','CANCELLED'].forEach(s => { %><option value="<%= s %>" <%= t.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></form></div></div><% }) %>
+  </div></div></div>
+<% }) %>
+</div>
+<script>window.levelUsers = `<% users.forEach(u => { %><option value="<%= u.id %>"><%= u.name %></option><% }) %>`;</script><script>function addLevelRow(btn){const box=btn.closest('form').querySelector('.level-builder');const n=box.children.length+1;const d=document.createElement('div');d.className='border rounded p-2 mb-2 level-row';d.innerHTML=`<div class="row g-2"><div class="col-md-2"><input name="levelName" class="form-control" placeholder="Level ${n} name" required></div><div class="col-md-2"><input name="levelDescription" class="form-control" placeholder="Description"></div><div class="col-md-2"><input name="levelCriteria" class="form-control" placeholder="Completion criteria"></div><div class="col-md-1"><input name="levelSlaHours" type="number" step="0.25" min="0" class="form-control" placeholder="SLA h"></div><div class="col-md-2"><select name="levelAssignedToId" class="form-select"><option value="">Task assignee</option>${window.levelUsers||''}</select></div><div class="col-md-1"><select name="levelApprovalRequired" class="form-select"><option value="false">No approval</option><option value="true">Approval</option></select></div><div class="col-md-1"><select name="levelEvidenceRequired" class="form-select"><option value="false">Evidence optional</option><option value="true">Evidence required</option></select></div><div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100" onclick="this.closest('.level-row').remove()">×</button></div></div>`;box.appendChild(d)}document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.level-builder').forEach(b=>{if(!b.children.length){const btn=b.closest('form').querySelector('[onclick^="addLevelRow"]');addLevelRow(btn);addLevelRow(btn)}})});</script>
+<%- include('../partials/footer') %>

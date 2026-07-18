@@ -1,0 +1,5 @@
+body{background:#f5f7fb}.login-bg{background:linear-gradient(135deg,#101828,#344054)}.kanban-col{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:14px;min-height:420px}.card{border-radius:12px}.navbar-brand{font-weight:700}
+.analytics-mini-card{border-radius:16px;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+
+.level-row{background:#f8f9fa}.progress-bar{font-weight:600}.kanban-col{min-height:180px}
+#camera,#snapshot{min-height:220px;object-fit:cover}.table td{vertical-align:middle}@media(max-width:768px){.navbar-nav{max-height:70vh;overflow:auto}.table{font-size:.86rem}}

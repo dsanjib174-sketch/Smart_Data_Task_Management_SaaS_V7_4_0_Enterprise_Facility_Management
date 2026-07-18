@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: smart-data-task-management-saas
+    env: node
+    plan: free
+    buildCommand: npm install && npx prisma generate && npm run db:upgrade:v732 && npm run db:upgrade:v733 && npm run db:upgrade:v734 && npm run db:upgrade:v740 && npm run seed
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false
